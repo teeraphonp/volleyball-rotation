@@ -58,6 +58,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cell.lib{background:light-dark(#e7f5ff,#16324a)}.cell.lib .tag{background:#1c7ed6;color:#fff}
 .cell .in{font-size:12px;color:var(--mut)}
 .cell.pick{outline:3px dashed var(--ink);outline-offset:-6px}.cell.sel{border-color:var(--red)}.cell.dim{opacity:.4}
+.rotbar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.rotb{min-height:68px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;font:600 19px/1.15 Kanit,sans-serif;text-align:left;box-shadow:0 3px 0 #0003;transition:transform .08s}
+.rotb small{display:block;font:500 13px "IBM Plex Sans Thai",sans-serif;opacity:.85}
+.rotb .ri{font-size:34px;line-height:1;font-weight:700}
+.rotb.fw{background:var(--court2);border:2px solid var(--court2);color:#fff}.rotb.fw:hover{filter:brightness(1.07)}
+.rotb.bk{background:var(--card);border:2px solid var(--court2);color:var(--ink)}.rotb.bk:hover{background:var(--soft)}
+.rotb:active{transform:translateY(2px);box-shadow:0 1px 0 #0003}
+@media(prefers-reduced-motion:reduce){.rotb{transition:none}}
+@media(max-width:420px){.rotbar{grid-template-columns:1fr 1fr}.rotb{font-size:16px;gap:6px;padding:8px}.rotb .ri{font-size:28px}}
 .info{margin:10px 0;font-size:15px}.info b{font-family:Kanit,sans-serif}
 .bench{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
 .chip{min-height:40px;min-width:48px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font:600 16px Kanit,sans-serif;color:var(--ink)}
@@ -188,12 +197,14 @@ function teamHTML(k){
   return `<article class="team"><div class="th"><span class="dot" style="background:var(--${k})"></span><h2>${esc(t.name)}</h2>${srv?'<span class="badge">เสิร์ฟ</span>':''}</div>
   <div class="court" aria-label="สนามของ ${esc(t.name)}"><div class="net"><span>ตาข่าย</span></div><div class="grid">${GRID.map(i=>cellHTML(k,i)).join('')}</div></div>
   <div class="zone"><span>แถวบน: แดนหน้า (ติดตาข่าย)</span><span>แถวล่าง: แดนหลัง</span></div>
+  <div class="rotbar">
+    <button class="rotb fw" data-a="rot" data-k="${k}"><span class="ri">↻</span><span>หมุนตำแหน่ง<small>ตามเข็มนาฬิกา</small></span></button>
+    <button class="rotb bk" data-a="back" data-k="${k}"><span class="ri">↺</span><span>หมุนย้อนกลับ<small>ทวนเข็มนาฬิกา</small></span></button>
+  </div>
   <p class="info">${who} · เปลี่ยนตัวแล้ว <b>${nSubs(k)}/6</b></p>
   <div class="bar">
     <button class="btn ${mode==='sub'?'on':''}" data-a="sub" data-k="${k}">${mode==='sub'?'ยกเลิกเปลี่ยนตัว':'เปลี่ยนตัว'}</button>
     <button class="btn ${mode==='lib'?'on':''}" data-a="lib" data-k="${k}" ${t.libero==null?'disabled':''}>${t.lib?'ลิเบอโร่ออก':mode==='lib'?'ยกเลิก':'ลิเบอโร่'}</button>
-    <button class="btn" data-a="rot" data-k="${k}" title="หมุนตามเข็มนาฬิกา">↻ หมุน</button>
-    <button class="btn" data-a="back" data-k="${k}" title="หมุนย้อนกลับ" aria-label="หมุนย้อนกลับ">↺</button>
     <button class="btn" data-a="edit">ตั้งตัวจริง</button>
     <button class="btn" data-a="reset" data-k="${k}" ${t.pairs.length?'':'disabled'}>รีเซ็ตการเปลี่ยนตัว</button>
   </div>
