@@ -43,11 +43,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .dot{width:12px;height:12px;border-radius:50%}.th h2{font-size:20px;margin:0;font-weight:600}
 .badge{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600}
-.court{background:var(--court);border-radius:12px;overflow:hidden;box-shadow:inset 0 -6px 0 var(--court2)}
-.net{background:var(--net);color:#fff;font-size:12px;padding:3px 12px;letter-spacing:.02em;background-image:repeating-linear-gradient(90deg,transparent 0 9px,#ffffff22 9px 10px)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;position:relative}
-.grid::after{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:2px dashed #fff9;pointer-events:none}
-.cell{position:relative;background:var(--cell);border:3px solid transparent;border-radius:12px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 4px 8px;box-shadow:0 2px 0 #0002}
+/* full court: wide = net vertical in the middle; narrow = net horizontal */
+.fcourt{max-width:1040px;margin:16px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:0;row-gap:8px}
+.lbl{display:flex;align-items:center;gap:8px;font:600 17px Kanit,sans-serif;padding:0 4px}.lbl.A{grid-column:1;grid-row:1}.lbl.B{grid-column:3;grid-row:1;justify-content:flex-end}
+.lbl small{font:500 13px "IBM Plex Sans Thai",sans-serif;color:var(--mut)}
+.half{grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;background:var(--court);border:3px solid #fff;position:relative;box-shadow:inset 0 -6px 0 var(--court2)}
+.half.A{grid-column:1;border-right:0;border-radius:14px 0 0 14px;grid-template-areas:"V IV" "VI III" "I II"}
+.half.B{grid-column:3;border-left:0;border-radius:0 14px 14px 0;grid-template-areas:"II I" "III VI" "IV V"}
+.half::after{content:"";position:absolute;top:6px;bottom:6px;left:50%;border-left:2px dashed #fffc;pointer-events:none}
+.netc{grid-row:2;grid-column:2;position:relative;background:var(--net);background-image:repeating-linear-gradient(0deg,transparent 0 7px,#ffffff30 7px 8px),repeating-linear-gradient(90deg,transparent 0 7px,#ffffff30 7px 8px);display:flex;align-items:center;justify-content:center;border-block:6px solid #555d70}
+.netc span{writing-mode:vertical-rl;color:#fff;font:600 13px Kanit,sans-serif;background:var(--net);padding:6px 2px;border-radius:4px;letter-spacing:.1em}
+.cell{position:relative;background:var(--cell);border:3px solid transparent;border-radius:12px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 4px 8px;box-shadow:0 2px 0 #0002}
+.cell .pn{font-size:12px;font-weight:600;color:var(--ink);opacity:.75;margin-top:2px}
 .cell .rn{position:absolute;left:8px;top:4px;font:600 12px Kanit,sans-serif;color:var(--mut)}
 .cell .num{font-size:clamp(30px,5vw,40px);font-weight:700;line-height:1}
 .cell .tag{position:absolute;right:6px;top:4px;font-size:12px;font-weight:600;padding:0 6px;border-radius:6px}
@@ -80,6 +87,14 @@ input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--net);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw}
 .toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:700px){
+.fcourt{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:0}
+.fcourt .lbl.A,.fcourt .lbl.B,.fcourt .half.A,.fcourt .half.B,.fcourt .netc{grid-column:1;grid-row:auto}.lbl.B{order:1;justify-content:flex-start;margin-bottom:6px}.half.B{order:2}.netc{order:3}.half.A{order:4}.lbl.A{order:5;margin-top:6px}
+.half{grid-template-columns:repeat(3,minmax(0,1fr))}
+.half.B{border:3px solid #fff;border-bottom:0;border-radius:14px 14px 0 0;grid-template-areas:"I VI V" "II III IV"}
+.half.A{border:3px solid #fff;border-top:0;border-radius:0 0 14px 14px;grid-template-areas:"IV III II" "V VI I"}
+.half::after{left:6px;right:6px;top:50%;bottom:auto;border-left:0;border-top:2px dashed #fffc}
+.netc{height:30px;border-block:0;border-inline:6px solid #555d70}.netc span{writing-mode:horizontal-tb;padding:0 8px}}
 @media(max-width:600px){.score{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1}.side,.side.r{flex-direction:column;text-align:center}.cell{min-height:78px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
@@ -89,6 +104,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <p class="sub">กด +1 ให้ทีมที่ได้แต้ม ระบบหมุนตำแหน่งให้อัตโนมัติเมื่อได้สิทธิ์เสิร์ฟคืน · ใช้หมายเลขเสื้ออย่างเดียว</p>
   <section class="score" id="score" aria-label="สกอร์บอร์ด"></section>
   <div class="win" id="win"></div>
+  <section class="fcourt" id="court" aria-label="สนามจำลอง"></section>
   <div class="teams" id="teams"></div>
   <details open>
     <summary>บันทึกรายชื่อลงสนามและการเปลี่ยนตัว</summary>
@@ -110,16 +126,17 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <script>
 {
-const KEY='vb-rotation-v1',RN=['I','II','III','IV','V','VI'],GRID=[3,2,1,4,5,0],BACK=[0,4,5],K=['A','B'];
+const PN=['หลังขวา','หน้าขวา','หน้ากลาง','หน้าซ้าย','หลังซ้าย','หลังกลาง'],KEY='vb-rotation-v1',RN=['I','II','III','IV','V','VI'],GRID=[3,2,1,4,5,0],BACK=[0,4,5],K=['A','B'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sample=()=>({set:1,serve:'A',score:{A:0,B:0},won:{A:0,B:0},
-  t:{A:{name:'ทีม ก',lineup:[7,3,2,1,4,5],bench:[6,8,9,10,11],libero:12,lib:null,pairs:[{s:6,u:7,st:'in'}]},
-     B:{name:'ทีม ข',lineup:[6,3,2,1,4,5],bench:[7,8,10,11],libero:9,lib:null,pairs:[]}},
+  t:{A:{name:'ทีม A',lineup:[7,3,2,1,4,5],bench:[6,8,9,10,11],libero:12,lib:null,pairs:[{s:6,u:7,st:'in'}]},
+     B:{name:'ทีม B',lineup:[6,3,2,1,4,5],bench:[7,8,10,11],libero:9,lib:null,pairs:[]}},
   log:[{set:1,first:'A',start:{A:[6,3,2,1,4,5],B:[6,3,2,1,4,5]},subs:{A:[{o:6,i:7,sc:'0-0'}],B:[]},final:null}]});
 let S,hist=[],ui={mode:null,k:null,sel:null},wipeArm=0;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.t)S=sample();
+if(S.t.A.name==='ทีม ก')S.t.A.name='ทีม A';if(S.t.B.name==='ทีม ข')S.t.B.name='ทีม B';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>200)hist.shift()};
 const cur=()=>S.log[S.log.length-1];
@@ -169,20 +186,24 @@ function cellHTML(k,i){
   }
   const tag=lib?'ลิเบอโร่':srv?'เสิร์ฟ':'';
   const note=lib?`แทน #${t.lib.out}`:p?`แทน #${p.s}`:'';
-  return `<button class="${cls}" data-k="${k}" data-i="${i}" aria-label="ตำแหน่ง ${RN[i]} หมายเลข ${n}"><span class="rn">${RN[i]}</span>${tag?`<span class="tag">${tag}</span>`:''}<span class="num">${n}</span><span class="in">${note}</span></button>`;
+  return `<button style="grid-area:${RN[i]}" class="${cls}" data-k="${k}" data-i="${i}" aria-label="ตำแหน่ง ${RN[i]} หมายเลข ${n}"><span class="rn">${RN[i]}</span>${tag?`<span class="tag">${tag}</span>`:''}<span class="num">${n}</span><span class="pn">${PN[i]}</span><span class="in">${note}</span></button>`;
+}
+function courtHTML(){
+  const lb=k=>`<div class="lbl ${k}"><span class="dot" style="background:var(--${k})"></span>${esc(S.t[k].name)}${S.serve===k?' <span class="badge">เสิร์ฟ</span>':''}</div>`;
+  const half=k=>`<div class="half ${k}" aria-label="แดน ${esc(S.t[k].name)}">${GRID.map(i=>cellHTML(k,i)).join('')}</div>`;
+  return lb('A')+lb('B')+half('A')+'<div class="netc" aria-hidden="true"><span>ตาข่าย</span></div>'+half('B');
 }
 function teamHTML(k){
   const t=S.t[k],srv=S.serve===k,mode=ui.k===k?ui.mode:null;
   const al=mode==='sub'&&ui.sel!=null?allowed(k,t.lineup[ui.sel]):null;
   const who=srv?`ผู้เสิร์ฟ: <b>#${t.lineup[0]}</b>`:`ผู้เสิร์ฟถัดไป: <b>#${t.lineup[1]}</b>`;
   let hint='';
-  if(mode==='sub')hint=ui.sel==null?'แตะผู้เล่นในสนามที่จะเปลี่ยนออก':(al.list.length?`เลือกผู้เล่นสำรองที่จะเปลี่ยนเข้าแทน #${t.lineup[ui.sel]}`:al.why||'ไม่มีผู้เล่นสำรองที่เปลี่ยนได้');
-  if(mode==='lib')hint=`แตะผู้เล่นแดนหลัง (I, V, VI) ที่ให้ลิเบอโร่ #${t.libero} ลงแทน`;
+  if(mode==='sub')hint=ui.sel==null?'แตะผู้เล่นในสนามด้านบนที่จะเปลี่ยนออก':(al.list.length?`เลือกผู้เล่นสำรองที่จะเปลี่ยนเข้าแทน #${t.lineup[ui.sel]}`:al.why||'ไม่มีผู้เล่นสำรองที่เปลี่ยนได้');
+  if(mode==='lib')hint=`แตะผู้เล่นแดนหลังในสนามด้านบน (I, V, VI) ที่ให้ลิเบอโร่ #${t.libero} ลงแทน`;
   const chips=t.bench.map(b=>{const ok=al&&al.list.includes(b);return `<button class="chip${ok?' ok':''}" data-k="${k}" data-b="${b}" ${al&&!ok?'disabled':''}>${b}</button>`}).join('');
   const libChip=t.libero!=null&&!t.lib?`<span>ลิเบอโร่:</span><span class="chip lb" style="display:inline-flex;align-items:center;justify-content:center">${t.libero}</span>`:'';
   const held=t.lib?`<span>รอนอกสนาม (แทนด้วยลิเบอโร่):</span><span class="chip lb" style="display:inline-flex;align-items:center;justify-content:center">${t.lib.out}</span>`:'';
   return `<article class="team"><div class="th"><span class="dot" style="background:var(--${k})"></span><h2>${esc(t.name)}</h2>${srv?'<span class="badge">เสิร์ฟ</span>':''}</div>
-  <div class="court"><div class="net">ตาข่าย</div><div class="grid">${GRID.map(i=>cellHTML(k,i)).join('')}</div></div>
   <p class="info">${who} · เปลี่ยนตัวแล้ว <b>${nSubs(k)}/6</b></p>
   <div class="bar">
     <button class="btn ${mode==='sub'?'on':''}" data-a="sub" data-k="${k}">${mode==='sub'?'ยกเลิกเปลี่ยนตัว':'เปลี่ยนตัว'}</button>
@@ -205,6 +226,7 @@ function logHTML(){
 }
 function render(){
   $('score').innerHTML=scoreHTML();
+  $('court').innerHTML=courtHTML();
   $('teams').innerHTML=K.map(teamHTML).join('');
   $('log').innerHTML=logHTML();
   const w=setWinner(),wb=$('win');
@@ -238,7 +260,7 @@ function readTeam(k){
   const bench=[...new Set(B.map(Number))];if(bench.some(b=>L.includes(b)))throw'หมายเลขสำรองซ้ำกับตัวจริง';
   const lv=$(`l${k}`).value.trim();let lib=null;
   if(lv){if(!/^\d{1,2}$/.test(lv))throw'หมายเลขลิเบอโร่ไม่ถูกต้อง';lib=+lv;if(L.includes(lib)||bench.includes(lib))throw'ลิเบอโร่ต้องไม่ซ้ำกับตัวจริงหรือสำรอง'}
-  return{name:$(`n${k}`).value.trim()||(k==='A'?'ทีม ก':'ทีม ข'),lineup:L,bench:bench.sort((a,b)=>a-b),libero:lib,lib:null,pairs:[]};
+  return{name:$(`n${k}`).value.trim()||(k==='A'?'ทีม A':'ทีม B'),lineup:L,bench:bench.sort((a,b)=>a-b),libero:lib,lib:null,pairs:[]};
 }
 $('frm').addEventListener('submit',e=>{
   e.preventDefault();let T={};
