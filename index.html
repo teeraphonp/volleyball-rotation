@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หมุนตำแหน่งวอลเลย์บอล</title>
+<meta name="claude:search" content="เว็บแอปจัดการตำแหน่งผู้เล่นและการเปลี่ยนตัววอลเลย์บอลสำหรับสองทีม ใช้เฉพาะหมายเลขเสื้อ ไม่ต้องใส่ชื่อ ผู้ใช้บันทึกแต้ม ระบบหมุนตำแหน่งอัตโนมัติเมื่อได้สิทธิ์เสิร์ฟคืน เปลี่ยนตัวตามกติกา 6 ครั้งต่อเซต สลับลิเบอโร่ และเก็บบันทึกรายเซต หน้าตาเป็นสนามสีส้มมีตาข่ายด้านบน คล้ายใบบันทึกโรเตชันของผู้จัดการทีม">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: courtside scoresheet — quick, clear, readable at arm's length.
+   IDEA: the coach's rotation card: an orange court under a dark net band.
+   PICTURE: two live courts, numbers large, server and libero marked.
+   COLOUR and TYPE: court orange, net ink, serve red; Kanit numerals + IBM Plex Sans Thai.
+   LAYOUT: scoreboard band, two courts side by side (stacked on phones), log table below. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0f131b);--card:light-dark(#fff,#171d28);--ink:light-dark(#141a26,#eef1f6);--mut:light-dark(#5b6476,#9aa4b6);--line:light-dark(#e1e4ea,#2a3242);--court:light-dark(#f0a55c,#c97a33);--court2:light-dark(#e48f3e,#a9601f);--cell:light-dark(#fdf6ec,#2a2018);--net:#1b2130;--red:#e5342b;--A:#3b5bdb;--B:#0c9b8a;--soft:light-dark(#eef1f6,#212938)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,.big{font-family:Kanit,"IBM Plex Sans Thai",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 48px}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:8px 0 2px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59f00;outline-offset:2px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--soft)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.on{background:#f59f00;border-color:#f59f00;color:#1b1300}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* scoreboard */
+.score{background:var(--net);color:#fff;border-radius:18px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.side{display:flex;align-items:center;gap:12px}.side.r{flex-direction:row-reverse;text-align:right}
+.big{font-size:clamp(44px,8vw,76px);font-weight:700;line-height:1;min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.tn{font-weight:600;font-size:17px;overflow-wrap:anywhere}.sw{font-size:13px;color:#b8c0d0}
+.plus{min-height:52px;min-width:64px;border-radius:12px;border:0;font-weight:700;font-size:18px;color:#fff;font-family:Kanit,sans-serif}
+.mid{text-align:center;font-family:Kanit,sans-serif}.mid .setno{font-size:20px;font-weight:600}.mid small{display:block;color:#b8c0d0;font-family:"IBM Plex Sans Thai";font-size:13px}
+.sbtn{margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.sbtn .btn{background:#2a3246;border-color:#3a445c;color:#fff;min-height:40px;font-size:14px;padding:6px 10px}
+.win{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#fff3bf;color:#4a3800;display:none;align-items:center;gap:10px;flex-wrap:wrap}.win.show{display:flex}
+/* teams */
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;margin-top:16px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dot{width:12px;height:12px;border-radius:50%}.th h2{font-size:20px;margin:0;font-weight:600}
+.badge{background:var(--red);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600}
+.court{background:var(--court);border-radius:12px;overflow:hidden;box-shadow:inset 0 -6px 0 var(--court2)}
+.net{background:var(--net);color:#fff;font-size:12px;padding:3px 12px;letter-spacing:.02em;background-image:repeating-linear-gradient(90deg,transparent 0 9px,#ffffff22 9px 10px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;position:relative}
+.grid::after{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:2px dashed #fff9;pointer-events:none}
+.cell{position:relative;background:var(--cell);border:3px solid transparent;border-radius:12px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 4px 8px;box-shadow:0 2px 0 #0002}
+.cell .rn{position:absolute;left:8px;top:4px;font:600 12px Kanit,sans-serif;color:var(--mut)}
+.cell .num{font-size:clamp(30px,5vw,40px);font-weight:700;line-height:1}
+.cell .tag{position:absolute;right:6px;top:4px;font-size:12px;font-weight:600;padding:0 6px;border-radius:6px}
+.cell.srv{border-color:#ffd43b;box-shadow:0 0 0 2px #ffd43b66}.cell.srv .tag{background:#ffd43b;color:#3d2e00}
+.cell.lib{background:light-dark(#e7f5ff,#16324a)}.cell.lib .tag{background:#1c7ed6;color:#fff}
+.cell .in{font-size:12px;color:var(--mut)}
+.cell.pick{outline:3px dashed var(--ink);outline-offset:-6px}.cell.sel{border-color:var(--red)}.cell.dim{opacity:.4}
+.info{margin:10px 0;font-size:15px}.info b{font-family:Kanit,sans-serif}
+.bench{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
+.chip{min-height:40px;min-width:48px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font:600 16px Kanit,sans-serif;color:var(--ink)}
+.chip.ok{background:#f59f00;border-color:#f59f00;color:#1b1300}.chip:disabled{opacity:.35;cursor:not-allowed}
+.chip.lb{background:light-dark(#d0ebff,#1c3a57)}
+.hint{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px;display:none}.hint.show{display:block}
+/* log */
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
+summary{font:600 18px Kanit,sans-serif;cursor:pointer;min-height:36px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500;font-size:14px}
+td.n{white-space:nowrap}.subs span{display:inline-block;margin:0 10px 2px 0;white-space:nowrap}.subs em{color:var(--mut);font-style:normal}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;max-width:min(760px,96vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dlg{padding:18px}.dlg h2{margin:0 0 4px;font-size:22px}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:12px 0}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px}legend{font-weight:600;padding:0 6px}
+label{display:block;font-size:14px;color:var(--mut);margin-top:8px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pos input{text-align:center;font:600 20px Kanit,sans-serif}
+.err{color:var(--red);font-size:14px;min-height:1.4em}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--net);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.score{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1}.side,.side.r{flex-direction:column;text-align:center}.cell{min-height:78px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="wrap">
+  <h1>ตำแหน่งผู้เล่นและการเปลี่ยนตัว</h1>
+  <p class="sub">กด +1 ให้ทีมที่ได้แต้ม ระบบหมุนตำแหน่งให้อัตโนมัติเมื่อได้สิทธิ์เสิร์ฟคืน · ใช้หมายเลขเสื้ออย่างเดียว</p>
+  <section class="score" id="score" aria-label="สกอร์บอร์ด"></section>
+  <div class="win" id="win"></div>
+  <div class="teams" id="teams"></div>
+  <details open>
+    <summary>บันทึกรายชื่อลงสนามและการเปลี่ยนตัว</summary>
+    <table class="stack"><thead><tr><th>เซต</th><th>ทีม</th><th>ตัวจริง (ตำแหน่ง)</th><th>การเปลี่ยนตัว (คะแนนขณะเปลี่ยน)</th><th>ผลเซต</th></tr></thead><tbody id="log"></tbody></table>
+    <div class="bar" style="margin-top:12px"><button class="btn" id="copy">คัดลอกบันทึก</button><button class="btn" id="wipe">ล้างข้อมูลทั้งหมด</button></div>
+    <p class="sub" style="margin-top:10px">ข้อมูลตัวอย่างตอนเปิดครั้งแรก กด “ตั้งตัวจริง” เพื่อใส่หมายเลขทีมของคุณ ข้อมูลเก็บไว้ในเบราว์เซอร์นี้</p>
+  </details>
+</div>
+
+<dialog id="dlg"><form class="dlg" id="frm" method="dialog">
+  <h2 id="dtitle">ตั้งตัวจริง</h2>
+  <p class="sub" id="dsub">ใส่หมายเลขเสื้อตามตำแหน่ง แถวบนคือแดนหน้า (ติดตาข่าย) ตำแหน่ง I คือผู้เสิร์ฟ</p>
+  <div class="fs" id="dfs"></div>
+  <label for="fsrv">ทีมที่เสิร์ฟก่อน</label><select id="fsrv"></select>
+  <p class="err" id="derr" role="alert"></p>
+  <div class="bar"><button class="btn pri" id="dok" type="submit" value="ok">บันทึกและเริ่ม</button><button class="btn" type="button" id="dcancel">ยกเลิก</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='vb-rotation-v1',RN=['I','II','III','IV','V','VI'],GRID=[3,2,1,4,5,0],BACK=[0,4,5],K=['A','B'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sample=()=>({set:1,serve:'A',score:{A:0,B:0},won:{A:0,B:0},
+  t:{A:{name:'ทีม ก',lineup:[7,3,2,1,4,5],bench:[6,8,9,10,11],libero:12,lib:null,pairs:[{s:6,u:7,st:'in'}]},
+     B:{name:'ทีม ข',lineup:[6,3,2,1,4,5],bench:[7,8,10,11],libero:9,lib:null,pairs:[]}},
+  log:[{set:1,first:'A',start:{A:[6,3,2,1,4,5],B:[6,3,2,1,4,5]},subs:{A:[{o:6,i:7,sc:'0-0'}],B:[]},final:null}]});
+let S,hist=[],ui={mode:null,k:null,sel:null},wipeArm=0;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.t)S=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>200)hist.shift()};
+const cur=()=>S.log[S.log.length-1];
+const oth=k=>k==='A'?'B':'A';
+const nSubs=k=>cur().subs[k].length;
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
+
+function rotate(k,dir){
+  const t=S.t[k],L=t.lineup;
+  t.lineup=L.map((_,i)=>L[(i+(dir>0?1:5))%6]);
+  if(t.lib){const i=t.lineup.indexOf(t.libero);if(i>=1&&i<=3){t.lineup[i]=t.lib.out;t.lib=null;toast(`${t.name}: ลิเบอโร่ออก #${t.lineup[i]} กลับเข้าแดนหน้า`)}}
+}
+function allowed(k,num){
+  const t=S.t[k];
+  if(num===t.libero)return{list:[],why:'ลิเบอโร่ไม่นับเป็นการเปลี่ยนตัว ใช้ปุ่มลิเบอโร่แทน'};
+  if(nSubs(k)>=6)return{list:[],why:'ครบ 6 ครั้งในเซตนี้แล้ว'};
+  const p=t.pairs.find(p=>p.u===num&&p.st==='in');
+  if(p)return{list:t.bench.includes(p.s)?[p.s]:[],why:`#${num} เปลี่ยนกลับได้เฉพาะ #${p.s} เท่านั้น`};
+  if(t.pairs.some(p=>p.s===num||p.u===num))return{list:[],why:`#${num} ใช้สิทธิ์เปลี่ยนตัวครบแล้วในเซตนี้`};
+  return{list:t.bench.filter(b=>b!==t.libero&&!t.pairs.some(p=>p.s===b||p.u===b)),why:''};
+}
+function doSub(k,idx,b){
+  snap();const t=S.t[k],out=t.lineup[idx];
+  t.lineup[idx]=b;t.bench=t.bench.filter(x=>x!==b).concat(out).sort((a,c)=>a-c);
+  const p=t.pairs.find(p=>p.u===out&&p.st==='in');
+  if(p)p.st='done';else t.pairs.push({s:out,u:b,st:'in'});
+  cur().subs[k].push({o:out,i:b,sc:`${S.score[k]}-${S.score[oth(k)]}`});
+  ui={mode:null,k:null,sel:null};toast(`${t.name}: #${out} ออก, #${b} เข้า`);render();
+}
+function point(k){
+  snap();S.score[k]++;
+  if(S.serve!==k){S.serve=k;rotate(k,1);toast(`${S.t[k].name} ได้สิทธิ์เสิร์ฟ หมุนตำแหน่งแล้ว`)}
+  ui={mode:null,k:null,sel:null};render();
+}
+function setWinner(){
+  const tg=S.set>=5?15:25,{A,B}=S.score;
+  if(A>=tg&&A-B>=2)return'A';if(B>=tg&&B-A>=2)return'B';return null;
+}
+
+function cellHTML(k,i){
+  const t=S.t[k],n=t.lineup[i],srv=S.serve===k&&i===0,lib=t.lib&&n===t.libero;
+  const p=t.pairs.find(p=>p.u===n&&p.st==='in');
+  let cls='cell'+(srv?' srv':'')+(lib?' lib':'');
+  if(ui.k===k&&ui.mode){
+    if(ui.mode==='sub'){if(ui.sel===i)cls+=' sel';else if(ui.sel==null)cls+=' pick'}
+    if(ui.mode==='lib')cls+=BACK.includes(i)&&n!==t.libero?' pick':' dim';
+  }
+  const tag=lib?'ลิเบอโร่':srv?'เสิร์ฟ':'';
+  const note=lib?`แทน #${t.lib.out}`:p?`แทน #${p.s}`:'';
+  return `<button class="${cls}" data-k="${k}" data-i="${i}" aria-label="ตำแหน่ง ${RN[i]} หมายเลข ${n}"><span class="rn">${RN[i]}</span>${tag?`<span class="tag">${tag}</span>`:''}<span class="num">${n}</span><span class="in">${note}</span></button>`;
+}
+function teamHTML(k){
+  const t=S.t[k],srv=S.serve===k,mode=ui.k===k?ui.mode:null;
+  const al=mode==='sub'&&ui.sel!=null?allowed(k,t.lineup[ui.sel]):null;
+  const who=srv?`ผู้เสิร์ฟ: <b>#${t.lineup[0]}</b>`:`ผู้เสิร์ฟถัดไป: <b>#${t.lineup[1]}</b>`;
+  let hint='';
+  if(mode==='sub')hint=ui.sel==null?'แตะผู้เล่นในสนามที่จะเปลี่ยนออก':(al.list.length?`เลือกผู้เล่นสำรองที่จะเปลี่ยนเข้าแทน #${t.lineup[ui.sel]}`:al.why||'ไม่มีผู้เล่นสำรองที่เปลี่ยนได้');
+  if(mode==='lib')hint=`แตะผู้เล่นแดนหลัง (I, V, VI) ที่ให้ลิเบอโร่ #${t.libero} ลงแทน`;
+  const chips=t.bench.map(b=>{const ok=al&&al.list.includes(b);return `<button class="chip${ok?' ok':''}" data-k="${k}" data-b="${b}" ${al&&!ok?'disabled':''}>${b}</button>`}).join('');
+  const libChip=t.libero!=null&&!t.lib?`<span>ลิเบอโร่:</span><span class="chip lb" style="display:inline-flex;align-items:center;justify-content:center">${t.libero}</span>`:'';
+  const held=t.lib?`<span>รอนอกสนาม (แทนด้วยลิเบอโร่):</span><span class="chip lb" style="display:inline-flex;align-items:center;justify-content:center">${t.lib.out}</span>`:'';
+  return `<article class="team"><div class="th"><span class="dot" style="background:var(--${k})"></span><h2>${esc(t.name)}</h2>${srv?'<span class="badge">เสิร์ฟ</span>':''}</div>
+  <div class="court"><div class="net">ตาข่าย</div><div class="grid">${GRID.map(i=>cellHTML(k,i)).join('')}</div></div>
+  <p class="info">${who} · เปลี่ยนตัวแล้ว <b>${nSubs(k)}/6</b></p>
+  <div class="bar">
+    <button class="btn ${mode==='sub'?'on':''}" data-a="sub" data-k="${k}">${mode==='sub'?'ยกเลิกเปลี่ยนตัว':'เปลี่ยนตัว'}</button>
+    <button class="btn ${mode==='lib'?'on':''}" data-a="lib" data-k="${k}" ${t.libero==null?'disabled':''}>${t.lib?'ลิเบอโร่ออก':mode==='lib'?'ยกเลิก':'ลิเบอโร่'}</button>
+    <button class="btn" data-a="rot" data-k="${k}" title="หมุนตามเข็มนาฬิกา">↻ หมุน</button>
+    <button class="btn" data-a="back" data-k="${k}" title="หมุนย้อนกลับ" aria-label="หมุนย้อนกลับ">↺</button>
+    <button class="btn" data-a="edit">ตั้งตัวจริง</button>
+    <button class="btn" data-a="reset" data-k="${k}" ${t.pairs.length?'':'disabled'}>รีเซ็ตการเปลี่ยนตัว</button>
+  </div>
+  <div class="hint ${hint?'show':''}">${hint}</div>
+  <div class="bench"><span>สำรอง:</span>${chips||'<span>ไม่มี</span>'}${libChip}${held}</div></article>`;
+}
+function scoreHTML(){
+  const side=(k,r)=>`<div class="side ${r?'r':''}"><div><div class="tn">${esc(S.t[k].name)}${S.serve===k?' <span class="badge">เสิร์ฟ</span>':''}</div><div class="sw">ชนะ ${S.won[k]} เซต</div></div><div class="big">${S.score[k]}</div><button class="plus" style="background:var(--${k})" data-a="pt" data-k="${k}" aria-label="เพิ่มแต้มให้ ${esc(S.t[k].name)}">+1</button></div>`;
+  return side('A')+`<div class="mid"><div class="setno">เซตที่ ${S.set}</div><small>${S.set>=5?'เล่นถึง 15':'เล่นถึง 25'} · ห่าง 2 แต้ม</small><div class="sbtn"><button class="btn" data-a="undo" ${hist.length?'':'disabled'}>ย้อนกลับ</button><button class="btn" data-a="end">จบเซต</button></div></div>`+side('B',1);
+}
+const fmt=L=>L.map((n,i)=>`${RN[i]}:#${n}`).join(' ');
+function logHTML(){
+  return S.log.map(e=>K.map(k=>`<tr><td class="n">${e.set}</td><td>${esc(S.t[k].name)}${e.first===k?' (เสิร์ฟก่อน)':''}</td><td>${fmt(e.start[k])}</td><td class="subs">${e.subs[k].length?e.subs[k].map(s=>`<span>#${s.o}→#${s.i} <em>(${s.sc})</em></span>`).join(''):'-'}</td><td class="n">${e.final?(k==='A'?e.final:e.final.split('-').reverse().join('-')):'กำลังแข่ง'}</td></tr>`).join('')).join('');
+}
+function render(){
+  $('score').innerHTML=scoreHTML();
+  $('teams').innerHTML=K.map(teamHTML).join('');
+  $('log').innerHTML=logHTML();
+  const w=setWinner(),wb=$('win');
+  wb.classList.toggle('show',!!w);
+  wb.innerHTML=w?`<b>${esc(S.t[w].name)} ชนะเซตที่ ${S.set}</b> (${S.score.A}-${S.score.B})<button class="btn" data-a="end">จบเซตและเริ่มเซตถัดไป</button>`:'';
+  save();
+}
+
+/* setup dialog */
+let dMode='edit';
+function openDlg(mode){
+  dMode=mode;
+  $('dtitle').textContent=mode==='new'?`เริ่มเซตที่ ${S.set+1}`:`ตั้งตัวจริง เซตที่ ${S.set}`;
+  $('dok').textContent=mode==='new'?'เริ่มเซตใหม่':'บันทึก';
+  $('dfs').innerHTML=K.map(k=>{const t=S.t[k],st=mode==='new'?t.lineup:cur().start[k];
+    const all=[...new Set([...t.lineup,...t.bench,...(t.lib?[t.lib.out]:[])])].filter(n=>n!==t.libero),bench=all.filter(n=>!st.includes(n)).sort((a,b)=>a-b);
+    return `<fieldset><legend><span class="dot" style="display:inline-block;background:var(--${k})"></span> ทีม ${k==='A'?'ซ้าย':'ขวา'}</legend>
+    <label for="n${k}">ชื่อทีม</label><input id="n${k}" value="${esc(t.name)}" maxlength="40">
+    <label>ตำแหน่ง (แถวบน IV III II · แถวล่าง V VI I)</label>
+    <div class="pos">${GRID.map(i=>`<input id="p${k}${i}" inputmode="numeric" aria-label="ตำแหน่ง ${RN[i]}" placeholder="${RN[i]}" value="${st[i]}">`).join('')}</div>
+    <label for="b${k}">ผู้เล่นสำรอง (คั่นด้วยจุลภาคหรือเว้นวรรค)</label><input id="b${k}" value="${bench.join(', ')}">
+    <label for="l${k}">ลิเบอโร่ (เว้นว่างได้)</label><input id="l${k}" inputmode="numeric" value="${t.libero??''}"></fieldset>`}).join('');
+  $('fsrv').innerHTML=K.map(k=>`<option value="${k}" ${(mode==='new'?oth(cur().first):cur().first)===k?'selected':''}>${esc(S.t[k].name)}</option>`).join('');
+  $('derr').textContent='';$('dlg').showModal();
+}
+const nums=s=>s.split(/[\s,]+/).filter(Boolean);
+function readTeam(k){
+  const L=GRID.map(()=>0);for(const i of GRID){const v=$(`p${k}${i}`).value.trim();if(!/^\d{1,2}$/.test(v))throw`ตำแหน่ง ${RN[i]}: ใส่หมายเลข 0–99`;L[i]=+v}
+  if(new Set(L).size<6)throw'หมายเลขตัวจริงซ้ำกัน';
+  const B=nums($(`b${k}`).value);if(B.some(v=>!/^\d{1,2}$/.test(v)))throw'หมายเลขสำรองต้องเป็นตัวเลข 0–99';
+  const bench=[...new Set(B.map(Number))];if(bench.some(b=>L.includes(b)))throw'หมายเลขสำรองซ้ำกับตัวจริง';
+  const lv=$(`l${k}`).value.trim();let lib=null;
+  if(lv){if(!/^\d{1,2}$/.test(lv))throw'หมายเลขลิเบอโร่ไม่ถูกต้อง';lib=+lv;if(L.includes(lib)||bench.includes(lib))throw'ลิเบอโร่ต้องไม่ซ้ำกับตัวจริงหรือสำรอง'}
+  return{name:$(`n${k}`).value.trim()||(k==='A'?'ทีม ก':'ทีม ข'),lineup:L,bench:bench.sort((a,b)=>a-b),libero:lib,lib:null,pairs:[]};
+}
+$('frm').addEventListener('submit',e=>{
+  e.preventDefault();let T={};
+  try{for(const k of K){try{T[k]=readTeam(k)}catch(m){throw`${k==='A'?'ทีมซ้าย':'ทีมขวา'}: ${m}`}}}catch(m){$('derr').textContent=m;return}
+  snap();const first=$('fsrv').value;
+  if(dMode==='new'){const w=setWinner()||(S.score.A>=S.score.B?'A':'B');cur().final=`${S.score.A}-${S.score.B}`;S.won[w]++;S.set++;S.score={A:0,B:0};
+    S.log.push({set:S.set,first,start:{A:[...T.A.lineup],B:[...T.B.lineup]},subs:{A:[],B:[]},final:null})}
+  else{const c=cur();c.first=first;c.start={A:[...T.A.lineup],B:[...T.B.lineup]};c.subs={A:[],B:[]}}
+  S.t=T;S.serve=first;ui={mode:null,k:null,sel:null};$('dlg').close();render();
+});
+$('dcancel').onclick=()=>$('dlg').close();
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
+  const k=b.dataset.k,a=b.dataset.a;
+  if(b.classList.contains('cell')){
+    const i=+b.dataset.i,t=S.t[k];
+    if(ui.k!==k||!ui.mode)return;
+    if(ui.mode==='sub'){ui.sel=ui.sel===i?null:i;return render()}
+    if(ui.mode==='lib'){if(!BACK.includes(i)||t.lineup[i]===t.libero)return toast('ลิเบอโร่ลงได้เฉพาะแดนหลัง I, V, VI');
+      snap();t.lib={out:t.lineup[i]};t.lineup[i]=t.libero;ui={mode:null,k:null,sel:null};toast(`ลิเบอโร่ #${t.libero} ลงแทน #${t.lib.out}`);return render()}
+  }
+  if(b.classList.contains('chip')&&b.dataset.b&&ui.mode==='sub'&&ui.k===k&&ui.sel!=null){
+    const n=+b.dataset.b;if(allowed(k,S.t[k].lineup[ui.sel]).list.includes(n))doSub(k,ui.sel,n);return;
+  }
+  if(!a)return;const t=S.t[k];
+  if(a==='pt')return point(k);
+  if(a==='undo'){if(hist.length){S=JSON.parse(hist.pop());ui={mode:null,k:null,sel:null};render();toast('ย้อนกลับแล้ว')}return}
+  if(a==='end')return openDlg('new');
+  if(a==='edit')return openDlg('edit');
+  if(a==='sub'){if(ui.mode==='sub'&&ui.k===k)ui={mode:null,k:null,sel:null};else{if(nSubs(k)>=6)toast('ครบ 6 ครั้งในเซตนี้แล้ว');ui={mode:'sub',k,sel:null}}return render()}
+  if(a==='lib'){
+    if(t.lib){snap();const i=t.lineup.indexOf(t.libero);t.lineup[i]=t.lib.out;toast(`#${t.lib.out} กลับลงสนาม`);t.lib=null;ui={mode:null,k:null,sel:null};return render()}
+    ui=ui.mode==='lib'&&ui.k===k?{mode:null,k:null,sel:null}:{mode:'lib',k,sel:null};return render();
+  }
+  if(a==='rot'||a==='back'){snap();rotate(k,a==='rot'?1:-1);ui={mode:null,k:null,sel:null};return render()}
+  if(a==='reset'){snap();
+    for(const p of t.pairs.filter(p=>p.st==='in')){const i=t.lineup.indexOf(p.u);if(i>=0){t.lineup[i]=p.s;t.bench=t.bench.filter(x=>x!==p.s).concat(p.u).sort((x,y)=>x-y)}else if(t.lib&&t.lib.out===p.u){t.lib.out=p.s;t.bench=t.bench.filter(x=>x!==p.s).concat(p.u).sort((x,y)=>x-y)}}
+    t.pairs=[];cur().subs[k]=[];ui={mode:null,k:null,sel:null};toast('รีเซ็ตการเปลี่ยนตัวแล้ว (กดย้อนกลับเพื่อยกเลิก)');return render()}
+});
+$('copy').onclick=async()=>{
+  const txt=S.log.map(e=>K.map(k=>`เซต ${e.set}\t${S.t[k].name}\t${fmt(e.start[k])}\t${e.subs[k].map(s=>`#${s.o}→#${s.i} (${s.sc})`).join(', ')||'-'}\t${e.final||'กำลังแข่ง'}`).join('\n')).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('คัดลอกบันทึกแล้ว')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}
+};
+$('wipe').onclick=()=>{
+  if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('wipe').textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>$('wipe').textContent='ล้างข้อมูลทั้งหมด',4000);return}
+  snap();S=sample();S.log[0].subs.A=[];S.t.A.pairs=[];S.t.A.lineup=[6,3,2,1,4,5];S.t.A.bench=[7,8,9,10,11];wipeArm=0;$('wipe').textContent='ล้างข้อมูลทั้งหมด';render();openDlg('edit');
+};
+render();
+}
+</script>
+</body>
+</html>
